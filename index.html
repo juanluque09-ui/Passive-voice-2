@@ -1,0 +1,1260 @@
+<!DOCTYPE html>
+<html lang="en-GB">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1" />
+  <title>B2 Passive Voice Arcade Trainer</title>
+  <style>
+    :root{
+      --bg1:#f8fbff;
+      --bg2:#f3f7ff;
+      --card:#ffffffcc;
+      --ink:#0f172a;
+      --muted:#475569;
+      --line:#dbeafe;
+      --accent:#2563eb;
+      --accent2:#7c3aed;
+      --good:#16a34a;
+      --bad:#dc2626;
+      --warn:#f59e0b;
+      --shadow: 0 14px 35px rgba(15, 23, 42, .12);
+      --shadow2: 0 8px 18px rgba(15, 23, 42, .10);
+      --radius: 18px;
+      --mono: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, "Liberation Mono", "Courier New", monospace;
+      --sans: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial, "Apple Color Emoji", "Segoe UI Emoji";
+    }
+
+    *{box-sizing:border-box}
+    body{
+      margin:0;
+      font-family:var(--sans);
+      color:var(--ink);
+      background:
+        radial-gradient(900px 420px at 15% 10%, rgba(124,58,237,.14), transparent 60%),
+        radial-gradient(900px 520px at 85% 20%, rgba(37,99,235,.14), transparent 60%),
+        linear-gradient(180deg, var(--bg1), var(--bg2));
+      min-height:100vh;
+    }
+
+    .wrap{max-width:1100px; margin:0 auto; padding:22px 16px 36px;}
+
+    header{
+      display:flex; gap:14px; align-items:flex-start; justify-content:space-between;
+      flex-wrap:wrap;
+      margin-bottom:14px;
+    }
+
+    .title{
+      display:flex; flex-direction:column; gap:6px;
+    }
+
+    .title h1{
+      margin:0;
+      font-size:clamp(20px, 2.8vw, 32px);
+      letter-spacing:.3px;
+    }
+
+    .subtitle{
+      color:var(--muted);
+      max-width:760px;
+      line-height:1.35;
+    }
+
+    .arcade-badge{
+      display:flex; align-items:center; gap:10px;
+      padding:10px 12px;
+      border:1px solid var(--line);
+      background:linear-gradient(180deg, #ffffffdd, #ffffffaa);
+      border-radius:999px;
+      box-shadow:var(--shadow2);
+      font-family:var(--mono);
+      font-size:12px;
+    }
+
+    .pixel{
+      width:12px; height:12px; border-radius:3px;
+      background:linear-gradient(180deg, var(--accent), var(--accent2));
+      box-shadow:0 0 0 2px rgba(255,255,255,.9), 0 0 12px rgba(124,58,237,.35);
+    }
+
+    .grid{
+      display:grid;
+      grid-template-columns: 1.2fr .8fr;
+      gap:14px;
+    }
+
+    @media (max-width: 920px){
+      .grid{grid-template-columns:1fr;}
+    }
+
+    .card{
+      border:1px solid var(--line);
+      background:var(--card);
+      backdrop-filter: blur(10px);
+      border-radius:var(--radius);
+      box-shadow:var(--shadow);
+      overflow:hidden;
+    }
+
+    .card .hd{
+      padding:14px 16px;
+      display:flex; justify-content:space-between; align-items:center;
+      border-bottom:1px dashed rgba(37,99,235,.35);
+      background:linear-gradient(90deg, rgba(37,99,235,.08), rgba(124,58,237,.08));
+    }
+
+    .card .hd h2{
+      margin:0;
+      font-size:15px;
+      letter-spacing:.2px;
+      font-family:var(--mono);
+    }
+
+    .pill{
+      display:inline-flex; align-items:center; gap:8px;
+      padding:6px 10px;
+      border:1px solid rgba(37,99,235,.22);
+      background:rgba(37,99,235,.08);
+      border-radius:999px;
+      font-size:12px;
+      color:#1e40af;
+      font-family:var(--mono);
+    }
+
+    .body{padding:16px;}
+
+    .row{display:flex; gap:10px; flex-wrap:wrap; align-items:center;}
+
+    label{font-size:12px; color:var(--muted);}
+
+    select, button, textarea, input[type="text"]{
+      font: inherit;
+      border-radius:12px;
+      border:1px solid rgba(148,163,184,.6);
+      background:rgba(255,255,255,.9);
+      padding:10px 12px;
+      box-shadow:0 1px 0 rgba(15,23,42,.03);
+      outline:none;
+    }
+    select:focus, textarea:focus, input[type="text"]:focus{
+      border-color:rgba(37,99,235,.65);
+      box-shadow:0 0 0 4px rgba(37,99,235,.12);
+    }
+
+    button{
+      cursor:pointer;
+      border:none;
+      background:linear-gradient(180deg, rgba(37,99,235,.92), rgba(124,58,237,.92));
+      color:white;
+      padding:10px 14px;
+      font-weight:700;
+      box-shadow:0 10px 16px rgba(37,99,235,.20);
+      transition: transform .08s ease, filter .12s ease;
+    }
+    button:hover{filter:brightness(1.03)}
+    button:active{transform: translateY(1px) scale(.99)}
+
+    .ghost{
+      background:rgba(255,255,255,.75);
+      color:var(--ink);
+      border:1px solid rgba(148,163,184,.65);
+      box-shadow: none;
+      font-weight:700;
+    }
+
+    .danger{
+      background:linear-gradient(180deg, rgba(220,38,38,.92), rgba(245,158,11,.92));
+      box-shadow:0 10px 16px rgba(220,38,38,.18);
+    }
+
+    .kpis{
+      display:grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap:10px;
+      margin-top:12px;
+    }
+
+    .kpi{
+      border:1px solid rgba(148,163,184,.45);
+      border-radius:14px;
+      padding:10px 12px;
+      background:rgba(255,255,255,.75);
+      box-shadow:var(--shadow2);
+    }
+
+    .kpi .n{
+      font-family:var(--mono);
+      font-weight:900;
+      font-size:18px;
+      margin-bottom:2px;
+    }
+    .kpi .t{font-size:11px; color:var(--muted)}
+
+    .sentence{
+      margin-top:12px;
+      padding:14px 14px;
+      border-radius:16px;
+      border:1px solid rgba(37,99,235,.22);
+      background:linear-gradient(180deg, rgba(255,255,255,.90), rgba(255,255,255,.72));
+      box-shadow:var(--shadow2);
+    }
+
+    .sentence .meta{
+      display:flex; gap:10px; flex-wrap:wrap; align-items:center; justify-content:space-between;
+      margin-bottom:10px;
+    }
+
+    .tag{
+      font-family:var(--mono);
+      font-size:12px;
+      padding:6px 10px;
+      border-radius:999px;
+      border:1px solid rgba(124,58,237,.25);
+      background:rgba(124,58,237,.10);
+      color:#4c1d95;
+      display:inline-flex; align-items:center; gap:8px;
+    }
+
+    .tag .dot{width:8px; height:8px; border-radius:3px; background:linear-gradient(180deg, var(--accent2), var(--accent));}
+
+    .prompt{
+      font-size:16px;
+      line-height:1.4;
+      margin:0;
+    }
+
+    .hint{
+      margin-top:10px;
+      display:none;
+      padding:12px;
+      border-radius:14px;
+      background:rgba(245,158,11,.10);
+      border:1px dashed rgba(245,158,11,.55);
+      color:#7c2d12;
+    }
+
+    .answer{
+      margin-top:12px;
+      display:grid;
+      grid-template-columns:1fr;
+      gap:10px;
+    }
+
+    textarea{
+      width:100%;
+      min-height:92px;
+      resize:vertical;
+      font-family:var(--sans);
+      line-height:1.35;
+    }
+
+    .small{
+      font-size:12px;
+      color:var(--muted);
+      line-height:1.35;
+    }
+
+    .feedback{
+      margin-top:12px;
+      padding:12px;
+      border-radius:14px;
+      border:1px solid rgba(148,163,184,.5);
+      background:rgba(255,255,255,.70);
+      display:none;
+    }
+
+    .feedback.good{border-color: rgba(22,163,74,.55); background: rgba(22,163,74,.08)}
+    .feedback.bad{border-color: rgba(220,38,38,.55); background: rgba(220,38,38,.08)}
+
+    .feedback h3{margin:0 0 6px; font-size:14px; font-family:var(--mono)}
+
+    .solutions{
+      margin-top:10px;
+      display:grid;
+      gap:8px;
+    }
+
+    .sol{
+      border:1px solid rgba(148,163,184,.45);
+      border-radius:14px;
+      padding:10px 12px;
+      background:rgba(255,255,255,.75);
+    }
+
+    .sol .label{
+      font-family:var(--mono);
+      font-size:12px;
+      color:var(--muted);
+      margin-bottom:4px;
+      display:flex; align-items:center; justify-content:space-between;
+      gap:10px;
+    }
+
+    .sol .text{font-size:14px; line-height:1.35}
+
+    .kbd{
+      font-family:var(--mono);
+      font-size:11px;
+      padding:2px 8px;
+      border-radius:999px;
+      border:1px solid rgba(148,163,184,.6);
+      background:rgba(255,255,255,.9);
+      color:var(--muted);
+    }
+
+    details{
+      border-top:1px solid rgba(148,163,184,.45);
+      padding:12px 16px;
+    }
+    details summary{
+      cursor:pointer;
+      font-weight:800;
+      color:#1e40af;
+    }
+
+    .exp h3{margin:12px 0 6px; font-size:14px}
+    .exp p{margin:6px 0; color:var(--muted); line-height:1.45}
+    .exp ul{margin:6px 0 12px 18px; color:var(--muted)}
+    .exp code{font-family:var(--mono); font-size:12px; background:rgba(37,99,235,.08); padding:2px 6px; border-radius:8px; border:1px solid rgba(37,99,235,.18)}
+
+    .footer{
+      margin-top:12px;
+      font-size:12px;
+      color:var(--muted);
+      text-align:center;
+    }
+
+    .toast{
+      position:fixed;
+      left:50%;
+      transform:translateX(-50%);
+      bottom:16px;
+      z-index:99;
+      background:rgba(255,255,255,.92);
+      border:1px solid rgba(148,163,184,.55);
+      border-radius:999px;
+      padding:10px 12px;
+      box-shadow:var(--shadow);
+      display:none;
+      gap:10px;
+      align-items:center;
+      font-family:var(--mono);
+      font-size:12px;
+    }
+    .toast .spark{width:10px; height:10px; border-radius:3px; background:linear-gradient(180deg, var(--accent), var(--accent2));}
+
+    .mono{font-family:var(--mono)}
+
+    .sr-only{position:absolute; width:1px; height:1px; padding:0; margin:-1px; overflow:hidden; clip:rect(0,0,0,0); white-space:nowrap; border:0}
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div class="title">
+        <h1>Passive Voice Arcade Trainer (B2)</h1>
+        <div class="subtitle">
+          Practise two key exam-style transformations:
+          <span class="mono">(1)</span> passive with <strong>two objects</strong> (double object verbs) and
+          <span class="mono">(2)</span> passive with <strong>reporting verbs</strong> (say / believe / know / claim…) using
+          <strong>to-infinitive</strong> or a <strong>that-clause</strong>.
+          <br />
+          <span class="mono">Tip:</span> In real B2 writing/speaking, passive is about <em>focus</em> and <em>formality</em>, not showing off.
+        </div>
+      </div>
+      <div class="arcade-badge" aria-label="Arcade status">
+        <span class="pixel" aria-hidden="true"></span>
+        <span>MODE: <span id="modeLabel">Two Objects</span></span>
+        <span class="kbd" title="Keyboard shortcuts">N</span>
+        <span class="kbd" title="Keyboard shortcuts">H</span>
+        <span class="kbd" title="Keyboard shortcuts">Enter</span>
+      </div>
+    </header>
+
+    <div class="grid">
+      <section class="card" aria-labelledby="trainerTitle">
+        <div class="hd">
+          <h2 id="trainerTitle">🎮 Trainer</h2>
+          <div class="pill" id="levelPill">LEVEL 1 • Warm-up</div>
+        </div>
+        <div class="body">
+          <div class="row" style="justify-content:space-between;">
+            <div class="row" style="gap:10px;">
+              <div>
+                <label for="mode">Mode</label><br />
+                <select id="mode">
+                  <option value="twoObjects">Two objects (give / send / offer...)</option>
+                  <option value="reporting">Reporting verbs (It is said / He is believed...)</option>
+                  <option value="mixed">Mixed challenge (both types)</option>
+                </select>
+              </div>
+              <div>
+                <label for="difficulty">Difficulty</label><br />
+                <select id="difficulty">
+                  <option value="easy">Easy (clear patterns)</option>
+                  <option value="standard" selected>Standard (B2)</option>
+                  <option value="spicy">Spicy (trickier tense/voice choices)</option>
+                </select>
+              </div>
+              <div>
+                <label for="strict">Marking</label><br />
+                <select id="strict">
+                  <option value="lenient" selected>Lenient (accept variants)</option>
+                  <option value="strict">Strict (closer matching)</option>
+                </select>
+              </div>
+            </div>
+            <div class="row" style="gap:10px;">
+              <button class="ghost" id="btnHint" title="Show a hint (H)">Hint</button>
+              <button class="ghost" id="btnShow" title="Reveal solutions">Show answers</button>
+              <button class="danger" id="btnReset" title="Reset score">Reset</button>
+            </div>
+          </div>
+
+          <div class="kpis" aria-label="Scoreboard">
+            <div class="kpi"><div class="n" id="score">0</div><div class="t">Score</div></div>
+            <div class="kpi"><div class="n" id="streak">0</div><div class="t">Streak</div></div>
+            <div class="kpi"><div class="n" id="progress">1/20</div><div class="t">Progress</div></div>
+          </div>
+
+          <div class="sentence" aria-live="polite">
+            <div class="meta">
+              <span class="tag" id="taskTag"><span class="dot" aria-hidden="true"></span><span>Two objects</span></span>
+              <span class="small" id="taskGoal">Write both passive versions. Decide which is more natural.</span>
+            </div>
+            <p class="prompt" id="prompt">They sent her a confirmation email.</p>
+            <div class="hint" id="hint"></div>
+
+            <div class="answer">
+              <label for="answerBox">Your answer (one or two sentences). Use full stops.</label>
+              <textarea id="answerBox" placeholder="Type your passive version(s) here…"></textarea>
+              <div class="row" style="justify-content:space-between;">
+                <div class="small">
+                  <span class="mono">Quick check:</span> include <code>was/were</code> / <code>is/are</code> / <code>has/have been</code> etc.
+                  and the past participle.
+                </div>
+                <div class="row" style="gap:10px;">
+                  <button class="ghost" id="btnNext" title="Next sentence (N)">Next</button>
+                  <button id="btnCheck" title="Check (Enter)">Check</button>
+                </div>
+              </div>
+
+              <div class="feedback" id="feedback">
+                <h3 id="fbTitle">Feedback</h3>
+                <div id="fbBody" class="small"></div>
+                <div class="solutions" id="solutions"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="footer">Arcade rule: mistakes are just extra reps. 😄</div>
+        </div>
+      </section>
+
+      <aside class="card" aria-labelledby="grammarTitle">
+        <div class="hd">
+          <h2 id="grammarTitle">📚 Grammar (B2)</h2>
+          <div class="pill">Cheat sheet</div>
+        </div>
+        <div class="exp">
+          <details open>
+            <summary>1) Passive with two objects</summary>
+            <div style="padding:10px 16px 14px;">
+              <p><strong>Double object verbs</strong> (give, send, offer, teach, show, lend, pay, promise…) can have <strong>two passive versions</strong>:</p>
+              <ul>
+                <li><code>Her</code> was sent a confirmation email. (Indirect object becomes subject)</li>
+                <li>A confirmation email was sent <code>to her</code>. (Direct object becomes subject)</li>
+              </ul>
+              <p><strong>Which is more natural?</strong> Usually, making the <em>person</em> the subject sounds more natural when the person is important/relevant (especially in speech). But both are correct.</p>
+              <p><strong>Key idea:</strong> keep the original tense. Only the <em>main verb</em> changes into <code>be + past participle</code>.</p>
+            </div>
+          </details>
+
+          <details>
+            <summary>2) Reporting verbs in the passive</summary>
+            <div style="padding:10px 16px 14px;">
+              <p>We use passive reporting structures to sound more <strong>formal/impersonal</strong> in news, reports, academic writing and essays.</p>
+              <p><strong>Pattern A (impersonal subject):</strong> <code>It + be + past participle + that-clause</code></p>
+              <ul>
+                <li><code>It is believed that</code> the company will cut jobs.</li>
+                <li><code>It was reported that</code> the road had been closed.</li>
+              </ul>
+              <p><strong>Pattern B (personal subject):</strong> <code>Subject + be + past participle + to-infinitive</code></p>
+              <ul>
+                <li>The company <code>is believed to be</code> cutting jobs.</li>
+                <li>The road <code>was reported to have been</code> closed.</li>
+              </ul>
+              <p><strong>Time reference:</strong></p>
+              <ul>
+                <li>Same time / general truth: <code>to + verb</code> / <code>to be + -ing</code></li>
+                <li>Earlier action: <code>to have + past participle</code></li>
+              </ul>
+              <p class="small">Common reporting verbs: <code>say</code>, <code>think</code>, <code>believe</code>, <code>know</code>, <code>claim</code>, <code>report</code>, <code>expect</code>, <code>consider</code>, <code>estimate</code>.</p>
+            </div>
+          </details>
+
+          <details>
+            <summary>3) Exam tips (Cambridge-style)</summary>
+            <div style="padding:10px 16px 14px;">
+              <ul>
+                <li>Use passive to change focus: the <em>result</em> matters more than the doer.</li>
+                <li>Don’t overuse <code>by…</code>. Often it’s not necessary.</li>
+                <li>With two objects, both passives are correct—choose the one that sounds most natural.</li>
+                <li>With reporting verbs, choose between <code>It is said that…</code> (impersonal) and <code>He is said to…</code> (more compact).</li>
+              </ul>
+            </div>
+          </details>
+        </div>
+      </aside>
+    </div>
+  </div>
+
+  <div class="toast" id="toast" role="status" aria-live="polite">
+    <span class="spark" aria-hidden="true"></span>
+    <span id="toastText">Saved!</span>
+  </div>
+
+  <script>
+    // -----------------------------
+    // Data
+    // -----------------------------
+
+    const BANK = {
+      twoObjects: [
+        {
+          id: "2o-01",
+          level: 1,
+          prompt: "They sent her a confirmation email.",
+          hint: "Two options: make the person the subject OR make the thing the subject.",
+          solutions: {
+            natural: ["She was sent a confirmation email."],
+            alt: ["A confirmation email was sent to her."]
+          },
+          note: "Both are correct. The person-subject version is often more natural."
+        },
+        {
+          id: "2o-02",
+          level: 1,
+          prompt: "The school offered him a scholarship.",
+          hint: "Use: He was offered… / A scholarship was offered…",
+          solutions: {
+            natural: ["He was offered a scholarship."],
+            alt: ["A scholarship was offered to him."]
+          },
+          note: "Avoid adding 'by the school' unless it matters."
+        },
+        {
+          id: "2o-03",
+          level: 1,
+          prompt: "Someone taught us Spanish at primary school.",
+          hint: "Past simple passive: was/were + taught.",
+          solutions: {
+            natural: ["We were taught Spanish at primary school."],
+            alt: ["Spanish was taught to us at primary school."]
+          },
+          note: "Passive is common when the teacher is unknown/unimportant."
+        },
+        {
+          id: "2o-04",
+          level: 2,
+          prompt: "They have given the winner a trophy.",
+          hint: "Present perfect passive: has/have been + given.",
+          solutions: {
+            natural: ["The winner has been given a trophy."],
+            alt: ["A trophy has been given to the winner."]
+          },
+          note: "Keep the tense: 'have given' → 'has/have been given'."
+        },
+        {
+          id: "2o-05",
+          level: 2,
+          prompt: "The company will pay her a bonus next month.",
+          hint: "Future passive: will be + past participle.",
+          solutions: {
+            natural: ["She will be paid a bonus next month."],
+            alt: ["A bonus will be paid to her next month."]
+          },
+          note: "In formal notices, the thing-subject version is also common."
+        },
+        {
+          id: "2o-06",
+          level: 2,
+          prompt: "They are showing the visitors the new labs.",
+          hint: "Present continuous passive: am/is/are being + shown.",
+          solutions: {
+            natural: ["The visitors are being shown the new labs."],
+            alt: ["The new labs are being shown to the visitors."]
+          },
+          note: "Use 'being shown' to keep the continuous idea."
+        },
+        {
+          id: "2o-07",
+          level: 3,
+          prompt: "They had promised her a refund, but it never arrived.",
+          hint: "Past perfect passive: had been + promised.",
+          solutions: {
+            natural: ["She had been promised a refund, but it never arrived."],
+            alt: ["A refund had been promised to her, but it never arrived."]
+          },
+          note: "B2 point: link ideas with contrast (but / however)."
+        },
+        {
+          id: "2o-08",
+          level: 3,
+          prompt: "The coach is going to lend him some equipment.",
+          hint: "Be going to passive: is/are going to be + lent.",
+          solutions: {
+            natural: ["He is going to be lent some equipment."],
+            alt: ["Some equipment is going to be lent to him."]
+          },
+          note: "Yes, 'lent' not 'lended'."
+        },
+        {
+          id: "2o-09",
+          level: 3,
+          prompt: "They should have told us the truth earlier.",
+          hint: "Modal perfect passive: should have been + told.",
+          solutions: {
+            natural: ["We should have been told the truth earlier."],
+            alt: ["The truth should have been told to us earlier."]
+          },
+          note: "This is excellent for B2: modal + passive + time adverb."
+        },
+        {
+          id: "2o-10",
+          level: 4,
+          prompt: "They might send you the results by Friday.",
+          hint: "Modal passive: might be sent.",
+          solutions: {
+            natural: ["You might be sent the results by Friday."],
+            alt: ["The results might be sent to you by Friday."]
+          },
+          note: "Keep the modality (might / could / may)."
+        },
+        {
+          id: "2o-11",
+          level: 4,
+          prompt: "They are going to show the students their exam papers after marking.",
+          hint: "Focus on 'the students' vs 'their exam papers'.",
+          solutions: {
+            natural: ["The students are going to be shown their exam papers after marking."],
+            alt: ["Their exam papers are going to be shown to the students after marking."]
+          },
+          note: "Watch word order: object pronoun vs possessive."
+        },
+        {
+          id: "2o-12",
+          level: 5,
+          prompt: "They had been sending the clients weekly updates for months.",
+          hint: "Past perfect continuous passive is rare; choose a natural passive rephrase.",
+          solutions: {
+            natural: ["The clients had been receiving weekly updates for months."],
+            alt: ["Weekly updates had been being sent to the clients for months."],
+            extra: ["The clients had been sent weekly updates for months."]
+          },
+          note: "Spicy: sometimes the best answer is a more natural rephrase rather than an ugly passive form."
+        }
+      ],
+      reporting: [
+        {
+          id: "r-01",
+          level: 1,
+          prompt: "People say that the new headteacher is very strict.",
+          hint: "Use either: It is said that… OR He/She is said to be…",
+          solutions: {
+            natural: ["It is said that the new headteacher is very strict."],
+            alt: ["The new headteacher is said to be very strict."]
+          },
+          note: "Two standard patterns; both are correct."
+        },
+        {
+          id: "r-02",
+          level: 1,
+          prompt: "They believe the company is hiding information.",
+          hint: "Try: is believed to be + -ing",
+          solutions: {
+            natural: ["The company is believed to be hiding information."],
+            alt: ["It is believed that the company is hiding information."]
+          },
+          note: "Compact, formal and common in news writing."
+        },
+        {
+          id: "r-03",
+          level: 2,
+          prompt: "People think the suspect left the country last week.",
+          hint: "Earlier action → to have + past participle.",
+          solutions: {
+            natural: ["The suspect is thought to have left the country last week."],
+            alt: ["It is thought that the suspect left the country last week."]
+          },
+          note: "'to have left' shows the leaving happened earlier."
+        },
+        {
+          id: "r-04",
+          level: 2,
+          prompt: "They know she has lived in Dublin for years.",
+          hint: "Present knowledge about a continuing situation: to have lived.",
+          solutions: {
+            natural: ["She is known to have lived in Dublin for years."],
+            alt: ["It is known that she has lived in Dublin for years."]
+          },
+          note: "Some teachers prefer 'is known to live' if it is still true now. Both can work depending on meaning."
+        },
+        {
+          id: "r-05",
+          level: 2,
+          prompt: "They expect the prices will rise soon.",
+          hint: "Use: are expected to + verb",
+          solutions: {
+            natural: ["Prices are expected to rise soon."],
+            alt: ["It is expected that prices will rise soon."]
+          },
+          note: "This is perfect for formal reports and essays."
+        },
+        {
+          id: "r-06",
+          level: 3,
+          prompt: "People claim that the actor was paid a fortune.",
+          hint: "Past → was claimed / is claimed? Choose meaning.",
+          solutions: {
+            natural: ["It is claimed that the actor was paid a fortune."],
+            alt: ["The actor is claimed to have been paid a fortune."],
+            extra: ["The actor was claimed to have been paid a fortune."]
+          },
+          note: "News often uses present passive ('It is claimed…') even about past events."
+        },
+        {
+          id: "r-07",
+          level: 3,
+          prompt: "They reported that several flights had been cancelled.",
+          hint: "Past reporting: It was reported that… / Flights were reported to have been…",
+          solutions: {
+            natural: ["It was reported that several flights had been cancelled."],
+            alt: ["Several flights were reported to have been cancelled."]
+          },
+          note: "Notice: 'to have been cancelled' keeps the earlier-before-reporting idea."
+        },
+        {
+          id: "r-08",
+          level: 4,
+          prompt: "People consider the plan to be unrealistic.",
+          hint: "Passive reporting with 'consider': is considered to be…",
+          solutions: {
+            natural: ["The plan is considered to be unrealistic."],
+            alt: ["It is considered that the plan is unrealistic." ]
+          },
+          note: "The 'It is considered that…' version is possible but much less natural with 'consider'."
+        },
+        {
+          id: "r-09",
+          level: 4,
+          prompt: "They estimate that the project will cost €2 million.",
+          hint: "Try: is estimated to cost…",
+          solutions: {
+            natural: ["The project is estimated to cost €2 million."],
+            alt: ["It is estimated that the project will cost €2 million."]
+          },
+          note: "Great for B2 essays (impersonal style)."
+        },
+        {
+          id: "r-10",
+          level: 5,
+          prompt: "People thought the painting had been stolen, but it was in storage.",
+          hint: "Past belief about earlier action: was thought to have been stolen.",
+          solutions: {
+            natural: ["The painting was thought to have been stolen, but it was in storage."],
+            alt: ["It was thought that the painting had been stolen, but it was in storage."]
+          },
+          note: "Nice B2 contrast structure."
+        }
+      ]
+    };
+
+    // Build a mixed bank on the fly
+    const MIXED = [...BANK.twoObjects, ...BANK.reporting].map(x => ({...x, mixed:true}));
+
+    // -----------------------------
+    // Utilities
+    // -----------------------------
+
+    const $ = (sel) => document.querySelector(sel);
+
+    function normalise(s){
+      return (s || "")
+        .toLowerCase()
+        .replace(/\s+/g, " ")
+        .replace(/[“”]/g, '"')
+        .replace(/[’]/g, "'")
+        .replace(/\s*([.,!?;:])/g, '$1')
+        .trim();
+    }
+
+    function splitIntoSentences(text){
+      // Basic split: full stops / question marks / exclamation marks
+      const t = (text || "").replace(/\n+/g, " ").trim();
+      if(!t) return [];
+      return t
+        .split(/(?<=[.!?])\s+/)
+        .map(s => s.trim())
+        .filter(Boolean);
+    }
+
+    function containsCorePassiveMarkers(ans){
+      const a = normalise(ans);
+      // Not perfect, but encourages the right structure
+      const hasBe = /(\b(am|is|are|was|were|be|been|being)\b)/.test(a);
+      const hasParticiple = /(\bknown\b|\bbelieved\b|\bsaid\b|\bthought\b|\bconsidered\b|\breported\b|\bexpected\b|\bestimated\b|\bclaimed\b|\bgiven\b|\bsent\b|\bshown\b|\btaught\b|\boffered\b|\bpaid\b|\bpromised\b|\blent\b|\btold\b|\bcancelled\b|\bstolen\b)/.test(a);
+      const hasToOrThat = /(\bto\b\s+(have\b\s+)?(be\b\s+)?[a-z]+|\bthat\b)/.test(a);
+      return { hasBe, hasParticiple, hasToOrThat };
+    }
+
+    function scoreAnswer(item, userText, strict){
+      const userSentences = splitIntoSentences(userText).map(normalise);
+      const allSolutions = [];
+      if(item.solutions?.natural) allSolutions.push(...item.solutions.natural);
+      if(item.solutions?.alt) allSolutions.push(...item.solutions.alt);
+      if(item.solutions?.extra) allSolutions.push(...item.solutions.extra);
+
+      const solNorm = allSolutions.map(normalise);
+
+      // scoring approach:
+      // - strict: require at least one sentence matches a solution closely, and if task expects two versions, prefer having 2.
+      // - lenient: accept key chunks and allow ordering differences.
+
+      const expectsTwo = (item.id.startsWith("2o-") && item.id !== "2o-12");
+
+      let matchedCount = 0;
+      const matchedWhich = new Set();
+
+      for(const us of userSentences){
+        for(let i=0;i<solNorm.length;i++){
+          const sn = solNorm[i];
+          if(strict){
+            if(us === sn){
+              matchedCount++;
+              matchedWhich.add(i);
+            }
+          } else {
+            // lenient: token overlap + key patterns
+            const mustHave = [];
+            if(sn.includes(" to ")) mustHave.push(" to ");
+            if(sn.includes(" that ")) mustHave.push(" that ");
+            if(sn.includes(" been ")) mustHave.push(" been ");
+            if(sn.includes(" being ")) mustHave.push(" being ");
+
+            const okMust = mustHave.every(m => us.includes(m));
+
+            // measure overlap using set of words
+            const wordsA = new Set(us.replace(/[^a-z0-9€\s']/g,'').split(' ').filter(Boolean));
+            const wordsB = new Set(sn.replace(/[^a-z0-9€\s']/g,'').split(' ').filter(Boolean));
+            let inter = 0;
+            for(const w of wordsA){ if(wordsB.has(w)) inter++; }
+            const overlap = inter / Math.max(6, wordsB.size);
+
+            if(okMust && overlap >= 0.65){
+              matchedCount++;
+              matchedWhich.add(i);
+            }
+          }
+        }
+      }
+
+      // basic requirement for two-objects: ideally provide 2 variants
+      const hasTwoSentences = userSentences.length >= 2;
+
+      let ok = false;
+      let grade = 0;
+
+      if(expectsTwo){
+        if(strict){
+          ok = matchedWhich.size >= 2 || (matchedWhich.size >= 1 && hasTwoSentences);
+        } else {
+          ok = matchedWhich.size >= 1 && (hasTwoSentences || matchedWhich.size >= 2);
+        }
+        grade = Math.min(100, Math.round((matchedWhich.size/2)*100));
+      } else {
+        ok = matchedWhich.size >= 1;
+        grade = ok ? 100 : 0;
+      }
+
+      return { ok, grade, matched: matchedWhich.size, expectsTwo };
+    }
+
+    function pickBank(mode){
+      if(mode === "twoObjects") return BANK.twoObjects;
+      if(mode === "reporting") return BANK.reporting;
+      return MIXED;
+    }
+
+    function levelFromIndex(i){
+      if(i < 4) return { n:1, label:"Warm-up" };
+      if(i < 8) return { n:2, label:"Core" };
+      if(i < 12) return { n:3, label:"B2 Focus" };
+      if(i < 16) return { n:4, label:"Hard" };
+      return { n:5, label:"Boss" };
+    }
+
+    function toast(msg){
+      const t = $("#toast");
+      $("#toastText").textContent = msg;
+      t.style.display = "flex";
+      clearTimeout(window.__toastTimer);
+      window.__toastTimer = setTimeout(() => { t.style.display = "none"; }, 1400);
+    }
+
+    // -----------------------------
+    // App state
+    // -----------------------------
+
+    let state = {
+      mode: "twoObjects",
+      difficulty: "standard",
+      strict: "lenient",
+      idx: 0,
+      order: [],
+      score: 0,
+      streak: 0,
+      attempts: 0,
+      correct: 0,
+      showAnswers: false,
+      hintOpen: false,
+    };
+
+    function save(){
+      localStorage.setItem("b2_passive_arcade_state", JSON.stringify(state));
+    }
+
+    function load(){
+      try{
+        const raw = localStorage.getItem("b2_passive_arcade_state");
+        if(!raw) return;
+        const s = JSON.parse(raw);
+        if(s && typeof s === "object") state = {...state, ...s};
+      } catch(e){}
+    }
+
+    function buildOrder(){
+      const bank = pickBank(state.mode);
+      // Shuffle deterministically-ish based on time seed
+      const arr = bank.map((_, i) => i);
+      for(let i = arr.length - 1; i > 0; i--){
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+      }
+      state.order = arr;
+      state.idx = 0;
+      save();
+    }
+
+    function getItem(){
+      const bank = pickBank(state.mode);
+      const pos = state.order[state.idx] ?? 0;
+      return bank[pos];
+    }
+
+    function updateUI(){
+      $("#mode").value = state.mode;
+      $("#difficulty").value = state.difficulty;
+      $("#strict").value = state.strict;
+
+      const bank = pickBank(state.mode);
+      if(!state.order?.length || state.order.length !== bank.length){
+        buildOrder();
+      }
+
+      const item = getItem();
+
+      // Labels
+      const isTwo = item.id.startsWith("2o-");
+      $("#modeLabel").textContent = state.mode === "twoObjects" ? "Two Objects" : state.mode === "reporting" ? "Reporting Verbs" : "Mixed";
+
+      const lvl = levelFromIndex(state.idx);
+      $("#levelPill").textContent = `LEVEL ${lvl.n} • ${lvl.label}`;
+
+      $("#taskTag").innerHTML = isTwo
+        ? '<span class="dot" aria-hidden="true"></span><span>Two objects</span>'
+        : '<span class="dot" aria-hidden="true"></span><span>Reporting verbs</span>';
+
+      $("#taskGoal").textContent = isTwo
+        ? "Write both passive versions. Decide which is more natural (optional)."
+        : "Rewrite using a passive reporting structure (It is said that… / He is believed to…).";
+
+      $("#prompt").textContent = item.prompt;
+
+      // Hint
+      $("#hint").textContent = item.hint || "Focus on keeping the tense and choosing the natural passive.";
+      $("#hint").style.display = state.hintOpen ? "block" : "none";
+
+      // Feedback
+      $("#feedback").style.display = "none";
+      $("#solutions").innerHTML = "";
+
+      // KPIs
+      $("#score").textContent = state.score;
+      $("#streak").textContent = state.streak;
+      $("#progress").textContent = `${state.idx + 1}/${bank.length}`;
+
+      // Clear answer box
+      $("#answerBox").value = "";
+      state.showAnswers = false;
+      save();
+    }
+
+    function revealSolutions(item){
+      const box = $("#solutions");
+      box.innerHTML = "";
+      const addSol = (label, txts) => {
+        if(!txts || !txts.length) return;
+        for(const t of txts){
+          const div = document.createElement("div");
+          div.className = "sol";
+          div.innerHTML = `
+            <div class="label"><span>${label}</span><span class="kbd">copy</span></div>
+            <div class="text">${t}</div>
+          `;
+          div.addEventListener("click", async () => {
+            try{
+              await navigator.clipboard.writeText(t);
+              toast("Copied to clipboard");
+            } catch(e){
+              toast("Copy not available");
+            }
+          });
+          box.appendChild(div);
+        }
+      };
+
+      addSol("Natural", item.solutions?.natural);
+      addSol("Alternative", item.solutions?.alt);
+      addSol("Extra", item.solutions?.extra);
+
+      const note = document.createElement("div");
+      note.className = "small";
+      note.style.marginTop = "8px";
+      note.textContent = "Teacher note: " + (item.note || "Both versions may be acceptable depending on context.");
+      box.appendChild(note);
+    }
+
+    function check(){
+      const item = getItem();
+      const strict = $("#strict").value;
+      const user = $("#answerBox").value;
+      const markers = containsCorePassiveMarkers(user);
+
+      const { ok, expectsTwo } = scoreAnswer(item, user, strict === "strict");
+
+      state.attempts++;
+
+      const fb = $("#feedback");
+      const title = $("#fbTitle");
+      const body = $("#fbBody");
+
+      fb.style.display = "block";
+      fb.classList.remove("good","bad");
+
+      const isTwo = item.id.startsWith("2o-");
+
+      if(ok){
+        state.correct++;
+        state.streak++;
+        const add = 10 + Math.min(10, state.streak);
+        state.score += add;
+        fb.classList.add("good");
+        title.textContent = `✅ Nice! +${add} pts`;
+
+        const extraTip = isTwo
+          ? "In writing, pick the version that fits your focus (person vs thing)."
+          : "In formal writing, these structures help you avoid naming the source.";
+
+        body.innerHTML = `
+          <div>Accepted. ${expectsTwo ? "" : ""}</div>
+          <div style="margin-top:6px;">
+            <span class="mono">Micro-tip:</span> ${extraTip}
+          </div>
+        `;
+      } else {
+        state.streak = 0;
+        fb.classList.add("bad");
+        title.textContent = "❌ Not quite (yet)";
+
+        const missing = [];
+        if(!markers.hasBe) missing.push("a form of <code>be</code>");
+        if(!markers.hasParticiple) missing.push("a past participle");
+
+        const needsToThat = (!isTwo);
+        if(needsToThat && !markers.hasToOrThat) missing.push("<code>to...</code> or <code>that</code>");
+
+        const missingLine = missing.length
+          ? `It looks like you may be missing ${missing.join(", ")}.`
+          : "Your structure is close, but it doesn’t match the target pattern.";
+
+        const twoLine = isTwo ? "For two-object verbs, try writing <strong>two versions</strong> (person-subject and thing-subject)." : "Choose either <strong>It is said that…</strong> OR <strong>Subject is said to…</strong>.";
+
+        body.innerHTML = `
+          <div>${missingLine}</div>
+          <div style="margin-top:6px;">${twoLine}</div>
+          <div style="margin-top:8px;"><span class="mono">Teacher note:</span> ${item.note || ""}</div>
+        `;
+      }
+
+      revealSolutions(item);
+      save();
+      updateKpisOnly();
+    }
+
+    function updateKpisOnly(){
+      const bank = pickBank(state.mode);
+      $("#score").textContent = state.score;
+      $("#streak").textContent = state.streak;
+      $("#progress").textContent = `${state.idx + 1}/${bank.length}`;
+    }
+
+    function next(){
+      const bank = pickBank(state.mode);
+      state.idx = (state.idx + 1) % bank.length;
+      state.hintOpen = false;
+      save();
+      updateUI();
+    }
+
+    function prev(){
+      const bank = pickBank(state.mode);
+      state.idx = (state.idx - 1 + bank.length) % bank.length;
+      state.hintOpen = false;
+      save();
+      updateUI();
+    }
+
+    function resetAll(){
+      state.score = 0;
+      state.streak = 0;
+      state.attempts = 0;
+      state.correct = 0;
+      buildOrder();
+      toast("Reset done");
+      updateUI();
+    }
+
+    function showAnswersToggle(){
+      const fb = $("#feedback");
+      if(fb.style.display !== "block"){
+        fb.style.display = "block";
+      }
+      const item = getItem();
+      revealSolutions(item);
+      toast("Answers revealed");
+    }
+
+    function toggleHint(){
+      state.hintOpen = !state.hintOpen;
+      $("#hint").style.display = state.hintOpen ? "block" : "none";
+      save();
+    }
+
+    function applyModeChange(){
+      state.mode = $("#mode").value;
+      state.difficulty = $("#difficulty").value;
+      state.strict = $("#strict").value;
+
+      // difficulty affects order & selection: filter by level somewhat
+      // We'll keep all items but in spicy mode we prioritise higher-level items early.
+      const bank = pickBank(state.mode);
+      let indices = bank.map((_, i) => i);
+
+      if(state.difficulty === "easy"){
+        indices = indices.sort((a,b) => (bank[a].level||3) - (bank[b].level||3));
+      } else if(state.difficulty === "spicy"){
+        indices = indices.sort((a,b) => (bank[b].level||3) - (bank[a].level||3));
+      } else {
+        // standard: shuffle
+        for(let i = indices.length - 1; i > 0; i--){
+          const j = Math.floor(Math.random() * (i + 1));
+          [indices[i], indices[j]] = [indices[j], indices[i]];
+        }
+      }
+
+      state.order = indices;
+      state.idx = 0;
+      state.hintOpen = false;
+      save();
+      updateUI();
+      toast("Mode updated");
+    }
+
+    // -----------------------------
+    // Events
+    // -----------------------------
+
+    function wire(){
+      $("#btnCheck").addEventListener("click", check);
+      $("#btnNext").addEventListener("click", next);
+      $("#btnHint").addEventListener("click", toggleHint);
+      $("#btnShow").addEventListener("click", showAnswersToggle);
+      $("#btnReset").addEventListener("click", resetAll);
+
+      $("#mode").addEventListener("change", applyModeChange);
+      $("#difficulty").addEventListener("change", applyModeChange);
+      $("#strict").addEventListener("change", applyModeChange);
+
+      // Keyboard shortcuts
+      document.addEventListener("keydown", (e) => {
+        // IMPORTANT: don't steal keystrokes while the user is typing in a field.
+        const ae = document.activeElement;
+        const typingInField = ae && (ae.tagName === "TEXTAREA" || ae.tagName === "INPUT" || ae.tagName === "SELECT");
+
+        // Allow Ctrl/Cmd+Enter to check even while typing.
+        if (e.key === "Enter" && (e.metaKey || e.ctrlKey)) {
+          e.preventDefault();
+          check();
+          return;
+        }
+
+        // If the user is typing in a field, ignore arcade shortcuts.
+        if (typingInField) return;
+
+        if (e.key === "Enter") {
+          check();
+        } else if (e.key.toLowerCase() === "n") {
+          next();
+        } else if (e.key.toLowerCase() === "h") {
+          toggleHint();
+        } else if (e.key.toLowerCase() === "b") {
+          prev();
+        }
+      });
+
+      // Helpful placeholder based on task
+      $("#mode").addEventListener("change", () => {
+        const m = $("#mode").value;
+        $("#answerBox").placeholder = (m === "twoObjects")
+          ? "Write both passives (2 sentences)…"
+          : (m === "reporting")
+          ? "Use: It is said that… / Subject is believed to…"
+          : "Write the best passive transformation(s)…";
+      });
+    }
+
+    // -----------------------------
+    // Start
+    // -----------------------------
+
+    load();
+    wire();
+
+    // Ensure order is valid for the current mode
+    const bankNow = pickBank(state.mode);
+    if(!state.order?.length || state.order.length !== bankNow.length){
+      buildOrder();
+    }
+
+    // Sync selects and draw
+    updateUI();
+
+    // One-time tip
+    if(!localStorage.getItem("b2_passive_arcade_tip_shown")){
+      toast("Tip: Ctrl/Cmd+Enter = check");
+      localStorage.setItem("b2_passive_arcade_tip_shown", "1");
+    }
+  </script>
+</body>
+</html>
